@@ -7,6 +7,9 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import dashboardIcon from "../assets/image/dashboardicon.ico";
 import { NavLink } from "react-router-dom";
 
+import location from "../assets/image/locationicon.ico";
+import logo from "../assets/image/logo.ico";
+import icon4 from "../assets/image/icon4.ico";
 
 
 export default function Navbar(props) {
@@ -54,7 +57,7 @@ export default function Navbar(props) {
         <div className="bg-gray-200">
             <div className="flex items-center justify-between border-b-1 border-gray-300">
                 <div className="flex items-center">
-                    <img className="w-7 h-7 my-2 mx-5 rounded-full" src="src/assets/image/locationicon.ico" alt="Location" />
+                    <img className="w-7 h-7 my-2 mx-5 rounded-full" src={location} alt="Location" />
                     <p>Gnadariya Dhaka-1204</p>
                 </div>
                 <div className="flex items-center gap-3 mr-8">
@@ -65,7 +68,7 @@ export default function Navbar(props) {
         </div>
         <div className="bg-white">
             <div className="flex items-center justify-between border-b-1 border-gray-300">
-                <img className="w-15 h-15 my-2 mx-5 rounded-full" src="src/assets/image/logo.ico" alt="Logo" />
+                <img className="w-15 h-15 my-2 mx-5 rounded-full" src={logo} alt="Logo" />
                 <div className="flex items-center gap-3 mr-6">
                     <ul className="flex items-center gap-8 text-lg font-semibold">
                         <li>
@@ -99,7 +102,7 @@ export default function Navbar(props) {
                     <button className="rounded-full cursor-pointer hover:bg-gray-200">
                         <img
                         className="w-7 h-7 my-2 mx-2 rounded-full"
-                        src="src/assets/image/icon4.ico"
+                        src={icon4}
                         alt="Cart"
                         />
                     </button>

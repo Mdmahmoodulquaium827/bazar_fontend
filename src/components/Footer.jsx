@@ -1,4 +1,7 @@
 import React from 'react'
+import logo from "../assets/image/logo.ico";
+import Payment_method from "../assets/image/Payment_method.png";
+
 
 export default function Footer() {
   return (
@@ -6,7 +9,7 @@ export default function Footer() {
       <footer >
         <div className=" flex items-center gap-15  px-25 backdrop:blur-sm bg-gray-200">
             <div>
-                <img className="w-30 h-30 my-2 mx-5 rounded-full" src="src/assets/image/logo.ico" alt="logo"/>
+                <img className="w-30 h-30 my-2 mx-5 rounded-full" src={logo} alt="logo"/>
                 <p className="text-sm text-gray-500">Customer satisfaction is our main priority.<br/>
                     We strive to exceed expectations every time.</p>
                 <p className="py-1">Contact Us <span className="text-xl">018XXXXXXXX</span></p>
@@ -39,7 +42,7 @@ export default function Footer() {
                 </div>
             </div>
             <div>
-                <img className="w-90 h-70 my-2 mx-5 rounded-full" src="src/assets/image/Payment_method.png" alt="logo"/>
+                <img className="w-90 h-70 my-2 mx-5 rounded-full" src={Payment_method} alt="logo"/>
             </div>
         </div>
     </footer>

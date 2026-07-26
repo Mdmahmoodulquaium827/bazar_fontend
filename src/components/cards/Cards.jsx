@@ -5,6 +5,8 @@ import { CartContext } from '../context/CartContext'
 import { auth } from "../firebase";
 import { useNavigate } from "react-router-dom";
 
+import empty_box from "../../assets/image/empty_green_box.png";
+
 export default function Cards() {
 
   const { cart, setCart } = useContext(CartContext);
@@ -53,7 +55,7 @@ export default function Cards() {
           <div className="border w-50 grid place-items-center rounded-xl border-gray-200 bg-gray-200 shadow">
             <img
               className="w-40 h-40 my-2 mx-2 rounded-full"
-              src="src/assets/image/empty_green_box.png"
+              src={empty_box}
               alt="logo"
             />
           </div>

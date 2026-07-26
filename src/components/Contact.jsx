@@ -1,6 +1,11 @@
 import React from 'react'
 import Footer from "../components/Footer";
 
+import email from "../assets/image/mailicon.ico"
+import phone from "../assets/image/phoneicon.ico"
+import location from "../assets/image/locationicon.ico";
+
+
 export default function Contact() {
   return (
     <div className="mt-40 w-screen" >
@@ -18,7 +23,7 @@ export default function Contact() {
                 <div className="  card card-border w-96 border-1 rounded-xl text-center shadow py-5 mb-18 bg-black ">
                   <div className="card-body text-white">
                     <div className="flex items-center ml-25">
-                      <img className="w-7 h-7 my-2 mx-5 rounded-full" src="src/assets/image/mailicon.ico" alt="Location" />
+                      <img className="w-7 h-7 my-2 mx-5 rounded-full" src={email} alt="Location" />
                       <h2 className="card-title  font-bold">Email Us</h2>
                     </div>
                     <p  className="text-gray-300">quaium827@gmail.com</p>
@@ -28,7 +33,7 @@ export default function Contact() {
                 <div  className="card card-border w-96 border-1 rounded-xl text-center shadow py-5 mb-17  bg-black  ">
                   <div className="card-body text-white">
                     <div className="flex items-center  ml-19">
-                      <img className="w-7 h-7 my-2 mx-5 rounded-full" src="src/assets/image/phoneicon.ico" alt="Location" />
+                      <img className="w-7 h-7 my-2 mx-5 rounded-full" src={phone} alt="Location" />
                       <h2 className="card-title  font-bold">Call Support</h2>
                     </div>
                     <p className="text-gray-300">018XXXXXXXX<br/> Mon-Fri-09.00AM-06.00PM</p>
@@ -38,7 +43,7 @@ export default function Contact() {
                 <div  className="card card-border  w-96 border-1 rounded-xl text-center shadow py-5  bg-black ">
                   <div className="card-body text-white">
                     <div className="flex items-center ml-19">
-                      <img className="w-7 h-7 my-2 mx-5 rounded-full" src="src/assets/image/locationicon.ico" alt="Location" />
+                      <img className="w-7 h-7 my-2 mx-5 rounded-full" src={location} alt="Location" />
                       <h2 className="card-title  font-bold">Headquarters</h2>
                     </div>
                     <p className="text-gray-300">Puran Dhaka Gandariya-1204</p>
