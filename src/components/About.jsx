@@ -1,148 +1,94 @@
-import React from "react";
-import Footer from "./Footer";
+import { Link } from "react-router-dom";
+import { useLanguage } from "./context/LanguageContext";
 
 export default function About() {
+  const { t } = useLanguage();
+  const values = t("about.values");
+  const stats = t("about.stats");
+
   return (
-    <div className="pt-30 w-screen">
-
-      {/* Hero Section */}
-      <section className="shadow bg-gradient-to-r from-green-900 to-green-500 text-white py-20 px-10 text-center">
-        <h1 className="text-5xl font-semibold text-black mb-5">
-          About Bazar
+    <div className="max-w-[1360px] mx-auto px-3 sm:px-6 pt-7 sm:pt-10 pb-8 space-y-6 sm:space-y-8">
+      {/* Editorial Hero Card */}
+      <section className="bg-white border border-neutral-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.04)] rounded-[28px] px-6 sm:px-12 py-12 sm:py-16 text-center">
+        <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/60 mb-4">
+          {t("about.badge")}
+        </span>
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-neutral-950 max-w-2xl mx-auto leading-tight">
+          {t("about.heroTitle")}
         </h1>
-
-        <p className="max-w-2xl mx-auto text-lg text-gray-200">
-          Bazar is your trusted online shopping destination. We provide
-          quality products, affordable prices, and a simple shopping
-          experience for everyone.
+        <p className="max-w-2xl mx-auto text-sm sm:text-base text-neutral-500 mt-4 leading-relaxed">
+          {t("about.heroDesc")}
         </p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <Link
+            to="/products"
+            className="px-6 py-3 rounded-xl bg-gradient-to-b from-neutral-800 to-neutral-950 hover:from-neutral-700 hover:to-neutral-900 text-white text-sm font-semibold transition"
+          >
+            {t("about.exploreCatalog")}
+          </Link>
+          <Link
+            to="/contact"
+            className="px-6 py-3 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-900 text-sm font-semibold transition"
+          >
+            {t("about.contactUs")}
+          </Link>
+        </div>
       </section>
 
-
-      {/* About Content */}
-      <section className="max-w-6xl mx-auto py-16 px-10">
-
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-
-          {/* Left */}
-          <div>
-            <h2 className="text-3xl font-bold text-green-900 mb-5">
-              Who We Are
-            </h2>
-
-            <p className="text-gray-600 leading-7 mb-4">
-              Bazar is an e-commerce platform designed to make online
-              shopping easy, fast, and convenient. Customers can explore
-              products from different categories and find what they need
-              in one place.
-            </p>
-
-            <p className="text-gray-600 leading-7">
-              Our goal is to provide our customers with a reliable shopping
-              experience while offering quality products at competitive
-              prices.
-            </p>
-          </div>
-
-
-          {/* Right */}
-          <div className="bg-gray-100 rounded-2xl p-10 shadow-sm">
-
-            <h2 className="text-2xl font-bold text-green-900 mb-6">
-              Why Choose Bazar?
-            </h2>
-
-            <div className="space-y-5">
-
-              <div>
-                <h3 className="font-bold text-lg">
-                  ✓ Quality Products
-                </h3>
-                <p className="text-gray-500">
-                  We focus on providing reliable and quality products.
-                </p>
-              </div>
-
-              <div>
-                <h3 className="font-bold text-lg">
-                  ✓ Fast Shopping
-                </h3>
-                <p className="text-gray-500">
-                  Find and purchase your favorite products easily.
-                </p>
-              </div>
-
-              <div>
-                <h3 className="font-bold text-lg">
-                  ✓ Secure Shopping
-                </h3>
-                <p className="text-gray-500">
-                  We provide a safe and trusted shopping experience.
-                </p>
-              </div>
-
-            </div>
-
-          </div>
-
+      {/* Story & Values Grid */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white border border-neutral-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.04)] rounded-[24px] p-6 sm:p-9">
+          <h2 className="text-2xl font-bold text-neutral-950 mb-4">
+            {t("about.whoWeAre")}
+          </h2>
+          <p className="text-sm sm:text-base text-neutral-600 leading-relaxed mb-4">
+            {t("about.whoWeAreP1")}
+          </p>
+          <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
+            {t("about.whoWeAreP2")}
+          </p>
         </div>
 
-      </section>
-
-
-      {/* Mission */}
-      <section className="bg-gray-100 py-16 px-10 text-center">
-
-        <h2 className="text-3xl font-bold text-green-900 mb-5">
-          Our Mission
-        </h2>
-
-        <p className="max-w-3xl mx-auto text-gray-600 leading-7">
-          Our mission is to make online shopping accessible and convenient
-          by connecting customers with a wide range of products while
-          maintaining quality, affordability, and customer satisfaction.
-        </p>
-
-      </section>
-
-
-      {/* Statistics */}
-      <section className="max-w-5xl mx-auto py-16 px-10">
-
-        <div className="grid grid-cols-3 gap-8 text-center">
-
-          <div>
-            <h2 className="text-4xl font-bold text-green-900">
-              1000+
-            </h2>
-            <p className="text-gray-500 mt-2">
-              Products
-            </p>
+        <div className="bg-white border border-neutral-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.04)] rounded-[24px] p-6 sm:p-9">
+          <h2 className="text-2xl font-bold text-neutral-950 mb-5">
+            {t("about.whyChoose")}
+          </h2>
+          <div className="space-y-4">
+            {values.map((item) => (
+              <div key={item.title} className="flex items-start gap-3">
+                <span className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                  ✓
+                </span>
+                <div>
+                  <h3 className="text-sm sm:text-base font-bold text-neutral-900">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-neutral-500 mt-0.5 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
-
-          <div>
-            <h2 className="text-4xl font-bold text-green-900">
-              500+
-            </h2>
-            <p className="text-gray-500 mt-2">
-              Happy Customers
-            </p>
-          </div>
-
-          <div>
-            <h2 className="text-4xl font-bold text-green-900">
-              20+
-            </h2>
-            <p className="text-gray-500 mt-2">
-              Product Categories
-            </p>
-          </div>
-
         </div>
-
       </section>
-      <Footer />
 
+      {/* Stats Row */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        {stats.map((stat) => (
+          <div
+            key={stat.label}
+            className="bg-white border border-neutral-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.04)] rounded-[24px] p-7 text-center"
+          >
+            <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-950 tabular-nums">
+              {stat.value}
+            </p>
+            <p className="text-sm text-neutral-500 font-medium mt-1.5">
+              {stat.label}
+            </p>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

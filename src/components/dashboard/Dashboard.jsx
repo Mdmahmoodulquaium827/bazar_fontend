@@ -1,79 +1,56 @@
-import React from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
-import Footer from '../Footer'
+import { NavLink, Outlet } from "react-router-dom";
+import { useLanguage } from "../context/LanguageContext";
 
+const NAV_ITEMS = [
+  { key: "overview", to: "/dashboard", end: true },
+  { key: "profile", to: "/dashboard/profile" },
+  { key: "orders", to: "/dashboard/orders" },
+  { key: "settings", to: "/dashboard/settings" },
+];
 
 export default function Dashboard() {
+  const { t } = useLanguage();
 
   const linkStyle = ({ isActive }) =>
-    `p-3 rounded-lg transition duration-300 ${
+    `px-4 py-2.5 rounded-xl text-sm font-medium transition whitespace-nowrap ${
       isActive
-        ? "bg-gradient-to-r from-green-900 to-green-400 text-white"
-        : "text-black hover:bg-green-100"
-    }`
+        ? "bg-neutral-950 text-white shadow-xs font-semibold"
+        : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950"
+    }`;
 
   return (
-    <div className="w-screen">
-    <div className="flex">
-
-      {/* Left Sidebar */}
-      <div className="w-64 min-h-screen bg-gradient-to-b from-white to-gray-200 text-black p-5 pt-35 border-r border-gray-300 shadow-md">
-
-        <h1 className="text-2xl font-bold bg-gradient-to-r from-green-900 to-green-300 bg-clip-text text-transparent">
-          Dashboard
+    <section className="max-w-[1360px] mx-auto px-3 sm:px-6 pt-7 sm:pt-10 pb-8">
+      <div className="mb-6 px-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800 mb-1">
+          {t("dashboard.accountEyebrow")}
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-950">
+          {t("dashboard.title")}
         </h1>
+      </div>
 
-        <div className="flex flex-col gap-5 pt-5">
+      <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6 items-start">
+        {/* Sidebar / Mobile Horizontal Pills */}
+        <aside className="bg-white border border-neutral-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.04)] rounded-[24px] p-2.5 sm:p-3 lg:sticky lg:top-28">
+          <nav className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={linkStyle}
+              >
+                {t(`dashboard.tabs.${item.key}`)}
+              </NavLink>
+            ))}
+          </nav>
+        </aside>
 
-
-          <NavLink
-            to="/dashboard/profile"
-            className={linkStyle}
-          >
-            Profile
-          </NavLink>
-
-          <NavLink
-            to="/dashboard"
-            end
-            className={linkStyle}
-          >
-            Overview
-          </NavLink>
-
-          <NavLink
-            to="/dashboard/orders"
-            className={linkStyle}
-          >
-            Orders
-          </NavLink>
-
-          
-
-          <NavLink
-            to="/dashboard/settings"
-            className={linkStyle}
-          >
-            Settings
-          </NavLink>
-
+        {/* Main Panel */}
+        <div className="min-w-0">
+          <Outlet />
         </div>
-
       </div>
-
-      {/* Right Side */}
-      <div className="flex-1 p-10 py-35">
-
-        <h1 className="text-3xl font-bold mb-10 bg-gradient-to-r from-green-900 to-green-200 bg-clip-text text-transparent">
-          User Dashboard
-        </h1>
-
-        <Outlet />
-
-      </div>
-        
-    </div>
-    <Footer />
-    </div>
-  )
+    </section>
+  );
 }

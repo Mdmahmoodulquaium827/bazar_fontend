@@ -1,168 +1,121 @@
-import React from 'react'
+import { useLanguage } from "../context/LanguageContext";
+
+const ORDERS = [
+  {
+    id: "ORD-01",
+    date: "25 July 2026",
+    items: 3,
+    total: 129.99,
+    status: "Delivered",
+    step: 3,
+  },
+  {
+    id: "ORD-07",
+    date: "28 July 2026",
+    items: 1,
+    total: 45.5,
+    status: "In Transit",
+    step: 2,
+  },
+];
+
+const STEP_KEYS = ["confirmed", "shipping", "delivered"];
 
 export default function MyOrders() {
-  const orders = [
-    {
-      id: "ORD-01",
-      date: "25 July 2026",
-      items: 3,
-      total: 129.99,
-      status: "Delivered",
-    },
-    {
-      id: "ORD-07",
-      date: "28 July 2026",
-      items: 1,
-      total: 45.50,
-      status: "In Transit",
-    },
-  ];
+  const { t } = useLanguage();
+
   return (
-    <div className="">
-      <div className="min-h-screen bg-gradient-to-r from-green-900 to-green-500 text-white pt-10 pb-15 px-10 w-full rounded-xl shadow ">
+    <div className="space-y-5">
+      <div className="bg-white border border-neutral-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.04)] rounded-[24px] p-5 sm:p-7">
+        <h2 className="text-xl font-bold text-neutral-950">
+          {t("dashboard.yourOrders")}
+        </h2>
+        <p className="text-sm text-neutral-500 mt-1">
+          {t("dashboard.ordersSubtitle")}
+        </p>
+      </div>
 
-        <div className="max-w-6xl mx-auto">
-
-          {/* Heading */}
-          <div className="flex items-center gap-4 pb-7 border-b border-slate-800">
-
-            <div className="w-14 h-14 rounded-xl bg-black flex items-center justify-center text-2xl">
-              📋
-            </div>
-
+      <div className="space-y-4">
+        {ORDERS.map((order) => (
+          <article
+            key={order.id}
+            className="bg-white border border-neutral-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.04)] rounded-[24px] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+          >
+            {/* Left Metadata */}
             <div>
-              <h1 className="text-3xl font-bold">
-                Your Orders
-              </h1>
-
-              <p className="text-gray-300">
-                Track and manage your recent store purchases
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h3 className="text-base font-bold text-neutral-950 tabular-nums">
+                  {order.id}
+                </h3>
+                <span
+                  className={`text-xs font-semibold px-3 py-1 rounded-full ${
+                    order.status === "Delivered"
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                      : "bg-amber-50 text-amber-700 border border-amber-200/60"
+                  }`}
+                >
+                  {order.status === "Delivered"
+                    ? t("dashboard.statusDelivered")
+                    : t("dashboard.statusInTransit")}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-neutral-500 mt-2">
+                {t("dashboard.placedOn")}{" "}
+                <span className="font-medium text-neutral-800">
+                  {order.date}
+                </span>{" "}
+                · {order.items}{" "}
+                {order.items === 1
+                  ? t("common.itemLowerSingular")
+                  : t("common.itemLowerPlural")}
               </p>
             </div>
 
-          </div>
-
-
-          {/* Orders */}
-          <div className="mt-12 space-y-7">
-
-            {orders.map((order) => (
-
-              <div
-                key={order.id}
-                className="border border-slate-700 rounded-2xl p-7
-                          flex items-center justify-between bg-black"
-              >
-
-                {/* Left Side */}
-                <div className="w-1/4">
-
-                  <div className="flex items-center gap-3">
-
-                    <h2 className="font-bold">
-                      {order.id}
-                    </h2>
-
+            {/* Tracking Steps */}
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+              {STEP_KEYS.map((key, idx) => {
+                const stepIndex = idx + 1;
+                const done = order.step >= stepIndex;
+                return (
+                  <div key={key} className="flex items-center gap-2 sm:gap-3">
                     <span
-                      className={`text-sm px-3 py-1 rounded-full ${
-                        order.status === "Delivered"
-                          ? "bg-green-900 text-green-400"
-                          : "bg-yellow-900 text-yellow-400"
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full ${
+                        done
+                          ? "bg-neutral-950 text-white"
+                          : "bg-neutral-100 text-neutral-400"
                       }`}
                     >
-                      {order.status}
+                      <span>{done ? "✓" : "○"}</span>
+                      {t(`dashboard.trackingSteps.${key}`)}
                     </span>
-
+                    {idx < STEP_KEYS.length - 1 && (
+                      <span className="hidden sm:block w-5 border-t border-neutral-200" />
+                    )}
                   </div>
+                );
+              })}
+            </div>
 
-                  <p className="text-slate-400 mt-4">
-                    Placed on:{" "}
-                    <span className="text-white font-semibold">
-                      {order.date}
-                    </span>
-                  </p>
-
-                  <p className="text-slate-400 mt-3">
-                    Total Items:{" "}
-                    <span className="text-white">
-                      {order.items}
-                    </span>
-                  </p>
-
-                </div>
-
-
-                {/* Order Tracking */}
-                <div className="flex items-center gap-5">
-
-                  {/* Confirmed */}
-                  <div className="flex items-center gap-2 text-purple-400">
-                    <span>✓</span>
-                    <span>Confirmed</span>
-                  </div>
-
-                  <div className="w-10 border-t border-slate-700"></div>
-
-
-                  {/* Shipping */}
-                  <div
-                    className={`flex items-center gap-2 ${
-                      order.status === "In Transit"
-                        ? "text-yellow-400"
-                        : "text-purple-400"
-                    }`}
-                  >
-                    <span>▣</span>
-                    <span>Shipping</span>
-                  </div>
-
-                  <div className="w-10 border-t border-slate-700"></div>
-
-
-                  {/* Delivered */}
-                  <div
-                    className={`flex items-center gap-2 ${
-                      order.status === "Delivered"
-                        ? "text-green-400"
-                        : "text-slate-600"
-                    }`}
-                  >
-                    <span>✓</span>
-                    <span>Delivered</span>
-                  </div>
-
-                </div>
-
-
-                {/* Right Side */}
-                <div className="text-right">
-
-                  <p className="text-slate-400">
-                    Total Amount
-                  </p>
-
-                  <p className="text-2xl font-bold text-white">
-                    ${order.total.toFixed(2)}
-                  </p>
-
-                  <button
-                    className="mt-4 px-5 py-3 bg-slate-800
-                              hover:bg-slate-700 rounded-xl font-semibold"
-                  >
-                    View Details
-                  </button>
-
-                </div>
-
+            {/* Total & CTA */}
+            <div className="flex lg:flex-col items-center lg:items-end justify-between gap-2 pt-3 lg:pt-0 border-t lg:border-t-0 border-neutral-100">
+              <div className="lg:text-right">
+                <p className="text-xs text-neutral-400">
+                  {t("dashboard.totalAmount")}
+                </p>
+                <p className="text-xl font-bold text-neutral-950 tabular-nums">
+                  ${order.total.toFixed(2)}
+                </p>
               </div>
-
-            ))}
-
-          </div>
-
-        </div>
-
+              <button
+                type="button"
+                className="px-4 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-900 text-xs sm:text-sm font-semibold transition cursor-pointer"
+              >
+                {t("dashboard.viewDetails")}
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
-    </div>
-  )
+  );
 }

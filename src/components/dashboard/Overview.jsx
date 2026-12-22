@@ -1,167 +1,133 @@
-import React, { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
 import { CartContext } from "../context/CartContext";
+import { useLanguage } from "../context/LanguageContext";
 import { auth } from "../firebase";
 
+const RECENT_ORDERS = [
+  {
+    id: "#ORD001",
+    product: "iPhone 17 Pro",
+    price: 999,
+    status: "Delivered",
+  },
+  {
+    id: "#ORD002",
+    product: "Perfume",
+    price: 100,
+    status: "Pending",
+  },
+];
+
 export default function Overview() {
-
   const { cart } = useContext(CartContext);
-  const user = auth.currentUser;
+  const { t } = useLanguage();
+  const [user, setUser] = useState(null);
 
-  // Get user's first name
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
   const userName = user?.displayName
     ? user.displayName.split(" ")[0]
-    : "User";
+    : t("dashboard.guestShopper");
 
-  // Example order data
-  const recentOrders = [
-    {
-      id: "#ORD001",
-      product: "iPhone 17 Pro",
-      price: 999,
-      status: "Delivered",
-    },
-    {
-      id: "#ORD002",
-      product: "Perfume",
-      price: 100,
-      status: "Pending",
-    },
+  const cartItemCount = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+
+  const stats = [
+    { title: t("dashboard.stats.totalOrders"), value: "12" },
+    { title: t("dashboard.stats.pending"), value: "2" },
+    { title: t("dashboard.stats.delivered"), value: "9" },
+    { title: t("dashboard.stats.totalSpent"), value: "$1,250" },
+    { title: t("dashboard.stats.cartItems"), value: String(cartItemCount) },
   ];
 
   return (
-    <div className="p-10 w-full pt-0 ">
-
-      {/* Header */}
-      <div className="mb-10">
-        
-
-        <h2 className="text-2xl font-semibold mt-6">
-          Welcome back, {userName}!
+    <div className="space-y-6">
+      {/* Greeting Card */}
+      <div className="bg-white border border-neutral-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.04)] rounded-[24px] p-6 sm:p-7">
+        <h2 className="text-xl sm:text-2xl font-bold text-neutral-950">
+          {t("dashboard.welcomeBack")}, {userName}!
         </h2>
-
-        <p className="text-gray-500 mt-2">
-          Here's an overview of your shopping activity.
+        <p className="text-sm text-neutral-500 mt-1">
+          {t("dashboard.overviewSubtitle")}
         </p>
       </div>
 
-      {/* Dashboard Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-
-        <DashboardCard
-          title="Total Orders"
-          value="12"
-        />
-
-        <DashboardCard
-          title="Pending"
-          value="2"
-        />
-
-        <DashboardCard
-          title="Delivered"
-          value="9"
-        />
-
-        <DashboardCard
-          title="Total Spent"
-          value="$1,250"
-        />
-
-        <DashboardCard
-          title="Cart Items"
-          value={cart.length}
-        />
-
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
+        {stats.map((stat) => (
+          <div
+            key={stat.title}
+            className="bg-white border border-neutral-200/80 shadow-[0_4px_20px_rgba(15,23,42,0.03)] rounded-[22px] p-5"
+          >
+            <p className="text-xs sm:text-sm font-medium text-neutral-500">
+              {stat.title}
+            </p>
+            <p className="text-2xl sm:text-3xl font-bold text-neutral-950 mt-2 tabular-nums">
+              {stat.value}
+            </p>
+          </div>
+        ))}
       </div>
 
-      {/* Recent Orders */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-
-        <h2 className="text-2xl font-bold text-green-900 mb-6">
-          Recent Orders
-        </h2>
-
+      {/* Recent Orders Table */}
+      <div className="bg-white border border-neutral-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.04)] rounded-[24px] p-5 sm:p-7">
+        <h3 className="text-lg font-bold text-neutral-950 mb-4">
+          {t("dashboard.recentOrders")}
+        </h3>
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
-
+          <table className="w-full text-left text-sm min-w-[460px]">
             <thead>
-              <tr className="border-b border-gray-300">
-                <th className="py-4">Product</th>
-                <th className="py-4">Order ID</th>
-                <th className="py-4">Price</th>
-                <th className="py-4">Status</th>
+              <tr className="border-b border-neutral-200/80 text-xs uppercase tracking-wider text-neutral-400">
+                <th className="py-3 font-semibold">
+                  {t("dashboard.tableHeaders.product")}
+                </th>
+                <th className="py-3 font-semibold">
+                  {t("dashboard.tableHeaders.orderId")}
+                </th>
+                <th className="py-3 font-semibold">
+                  {t("dashboard.tableHeaders.price")}
+                </th>
+                <th className="py-3 font-semibold">
+                  {t("dashboard.tableHeaders.status")}
+                </th>
               </tr>
             </thead>
-
-            <tbody>
-
-              {recentOrders.map((order) => (
-
-                <tr
-                  key={order.id}
-                  className="border-b border-gray-200"
-                >
-
-                  <td className="py-4">
+            <tbody className="divide-y divide-neutral-100">
+              {RECENT_ORDERS.map((order) => (
+                <tr key={order.id}>
+                  <td className="py-4 font-semibold text-neutral-900">
                     {order.product}
                   </td>
-
-                  <td className="py-4">
+                  <td className="py-4 text-neutral-500 tabular-nums">
                     {order.id}
                   </td>
-
-                  <td className="py-4">
-                    ${order.price}
+                  <td className="py-4 font-semibold text-neutral-900 tabular-nums">
+                    ${order.price.toFixed(2)}
                   </td>
-
                   <td className="py-4">
-
                     <span
-                      className={`px-3 py-1 rounded-full text-sm ${
+                      className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${
                         order.status === "Delivered"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-yellow-100 text-yellow-700"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                          : "bg-amber-50 text-amber-700 border border-amber-200/60"
                       }`}
                     >
-                      {order.status}
+                      {order.status === "Delivered"
+                        ? t("dashboard.statusDelivered")
+                        : t("dashboard.statusPending")}
                     </span>
-
                   </td>
-
                 </tr>
-
               ))}
-
             </tbody>
-
           </table>
         </div>
-
       </div>
-
-    </div>
-  );
-}
-
-
-// Reusable Dashboard Card
-function DashboardCard({ title, value }) {
-
-  return (
-    <div
-      className="bg-white border border-gray-200
-                 rounded-xl shadow-sm p-6
-                 hover:shadow-md transition"
-    >
-
-      <p className="text-gray-500 text-lg">
-        {title}
-      </p>
-
-      <h3 className="text-3xl font-bold text-green-800 mt-3">
-        {value}
-      </h3>
-
     </div>
   );
 }
