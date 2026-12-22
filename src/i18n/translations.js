@@ -173,6 +173,8 @@ export const translations = {
       totalAmount: "Total Amount",
       secureCheckout: "Secure encrypted checkout",
       satisfactionGuaranteed: "Customer satisfaction guaranteed",
+      removeProduct: "Remove from Cart",
+      clearCart: "Clear Cart",
     },
     checkout: {
       eyebrow: "Bazar / Checkout",
@@ -548,6 +550,8 @@ export const translations = {
       totalAmount: "সর্বমোট মূল্য",
       secureCheckout: "নিরাপদ এনক্রিপ্টেড চেকআউট",
       satisfactionGuaranteed: "গ্রাহক সন্তুষ্টি নিশ্চিত",
+      removeProduct: "কার্ট থেকে মুছুন",
+      clearCart: "সব মুছুন",
     },
     checkout: {
       eyebrow: "বাজার / চেকআউট",

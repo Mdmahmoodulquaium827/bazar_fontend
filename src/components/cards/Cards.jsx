@@ -43,8 +43,14 @@ export default function Cards() {
     );
   };
 
-  const removeItem = (id) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== id));
+  const removeItem = (id, index) => {
+    setCart((prevCart) =>
+      prevCart.filter((item, idx) =>
+        id !== undefined && item.id !== undefined
+          ? String(item.id) !== String(id)
+          : idx !== index
+      )
+    );
   };
 
   const handleCheckout = () => {
@@ -109,9 +115,18 @@ export default function Cards() {
               {t("cart.subtitle")}
             </p>
           </div>
-          <span className="text-xs sm:text-sm font-semibold text-neutral-800 bg-white border border-neutral-200 px-4 py-2 rounded-full tabular-nums">
-            {totalItems} {itemBadgeLabel}
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs sm:text-sm font-semibold text-neutral-800 bg-white border border-neutral-200 px-4 py-2 rounded-full tabular-nums">
+              {totalItems} {itemBadgeLabel}
+            </span>
+            <button
+              type="button"
+              onClick={() => setCart([])}
+              className="text-xs sm:text-sm font-semibold text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-rose-200/80 px-4 py-2 rounded-full transition cursor-pointer"
+            >
+              {t("cart.clearCart")}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -120,28 +135,29 @@ export default function Cards() {
         {/* Left: Cart Items */}
         <div className="min-w-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {cart.map((item) => (
+            {cart.map((item, index) => (
               <article
-                key={item.id}
+                key={item.id ?? `cart-item-${index}`}
                 className="group bg-white border border-neutral-200/80 rounded-[24px] p-4 shadow-[0_4px_24px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)] transition-all duration-300 flex flex-col"
               >
                 {/* Image Stage */}
                 <div className="relative rounded-[18px] bg-gradient-to-b from-neutral-200/60 via-neutral-100/80 to-neutral-50 aspect-[4/3] flex items-center justify-center p-4 overflow-hidden">
-                  <span className="absolute top-3 left-3 bg-white/85 backdrop-blur-xs text-emerald-800 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-neutral-200/60">
+                  <span className="absolute top-3 left-3 z-10 bg-white/85 backdrop-blur-xs text-emerald-800 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-neutral-200/60">
                     {t("cart.inCartBadge")}
                   </span>
                   <button
                     type="button"
-                    onClick={() => removeItem(item.id)}
+                    onClick={() => removeItem(item.id, index)}
                     aria-label={`Remove ${item.name || item.title || "product"}`}
-                    className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full bg-white/85 backdrop-blur-xs text-neutral-500 hover:bg-rose-500 hover:text-white border border-neutral-200/60 transition cursor-pointer"
+                    title={t("cart.removeProduct")}
+                    className="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-white/95 backdrop-blur-xs text-neutral-600 hover:bg-rose-500 hover:text-white border border-neutral-200/80 shadow-xs transition cursor-pointer"
                   >
                     ✕
                   </button>
                   <img
                     src={item.image || item.thumbnail}
                     alt={item.name || item.title || "Product"}
-                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    className="w-full h-full object-contain pointer-events-none transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
 
@@ -206,6 +222,30 @@ export default function Cards() {
                       </p>
                     </div>
                   </div>
+
+                  {/* Remove from Cart Button */}
+                  <button
+                    type="button"
+                    onClick={() => removeItem(item.id, index)}
+                    className="mt-3.5 w-full py-2.5 px-4 rounded-xl border border-rose-200/80 bg-rose-50/50 hover:bg-rose-500 text-rose-600 hover:text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                      <path d="M10 11v6" />
+                      <path d="M14 11v6" />
+                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                    </svg>
+                    {t("cart.removeProduct")}
+                  </button>
                 </div>
               </article>
             ))}
