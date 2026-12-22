@@ -1,84 +1,69 @@
-import React from "react";
+import { useEffect, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { Link } from "react-router-dom";
+import { useLanguage } from "../context/LanguageContext";
 import { auth } from "../firebase";
 
 export default function Profile() {
+  const { t } = useLanguage();
+  const [user, setUser] = useState(null);
 
-  // Get currently logged-in user
-  const user = auth.currentUser;
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
-  // Get name
   const name =
     user?.displayName ||
     user?.email?.split("@")[0] ||
-    "User";
+    t("dashboard.guestName");
+  const email = user?.email || t("dashboard.notSignedIn");
 
-  // Get email
-  const email = user?.email || "";
-
-  // Get initials
-  // Example: MD. Mahmood Ul Quaium → MM
-  // If no name: test@gmail.com → TE
   const initials = user?.displayName
     ? user.displayName
         .split(" ")
-        .filter((word) => word.length > 0)
+        .filter(Boolean)
         .map((word) => word[0])
         .slice(0, 2)
         .join("")
         .toUpperCase()
     : user?.email
-        ?.substring(0, 2)
-        .toUpperCase();
+      ? user.email.substring(0, 2).toUpperCase()
+      : "BZ";
 
   return (
-    <div className="p-10">
+    <div className="bg-white border border-neutral-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.04)] rounded-[24px] p-6 sm:p-8 max-w-2xl">
+      <h2 className="text-xl font-bold text-neutral-950 mb-1">
+        {t("dashboard.profileTitle")}
+      </h2>
+      <p className="text-sm text-neutral-500 mb-6">
+        {t("dashboard.profileSubtitle")}
+      </p>
 
-      {/* Profile Card */}
-      <div className="w-full max-w-xl border border-gray-200 rounded-2xl p-10 shadow-sm bg-white ml-30">
-
-        {/* Title */}
-        <div className="flex items-center text-center gap-3 ml-35 mb-5 ">
-
-          <span className="text-2xl text-green-600">
-            👤
-          </span>
-
-          <h2 className="text-2xl font-bold text-gray-900">
-            Account Profile
-          </h2>
-
+      <div className="flex flex-col sm:flex-row sm:items-center gap-5 p-5 rounded-2xl bg-[#F6F6F7] border border-neutral-200/70">
+        <div className="w-16 h-16 rounded-full bg-gradient-to-b from-neutral-800 to-neutral-950 text-white flex items-center justify-center text-xl font-bold shrink-0 shadow-xs">
+          {initials}
         </div>
-
-        {/* User Information */}
-        <div className="flex items-center gap-5 ml-35">
-
-          {/* Profile Circle */}
-          <div
-            className="w-15 h-15 rounded-full
-                       bg-gradient-to-br from-green-700 to-green-300
-                       flex items-center justify-center
-                       text-white text-2xl font-bold"
-          >
-            {initials}
-          </div>
-
-          {/* Name and Email */}
-          <div>
-
-            <h3 className="text-lg font-bold text-gray-900">
-              {name}
-            </h3>
-
-            <p className="text-gray-400 text-sm">
-              {email}
-            </p>
-
-          </div>
-
+        <div className="min-w-0">
+          <h3 className="text-lg font-bold text-neutral-950 truncate">
+            {name}
+          </h3>
+          <p className="text-sm text-neutral-500 break-all">{email}</p>
         </div>
-
       </div>
 
+      {!user && (
+        <div className="mt-6">
+          <Link
+            to="/login?redirect=/dashboard/profile"
+            className="inline-flex px-5 py-2.5 rounded-xl bg-gradient-to-b from-neutral-800 to-neutral-950 text-white text-sm font-semibold transition"
+          >
+            {t("dashboard.syncProfile")}
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

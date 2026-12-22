@@ -1,160 +1,329 @@
-import React, { useState, useEffect } from 'react'
-import ProductCardBtn from "../components/ProductCardBtn";
-import Footer from "../components/Footer";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import ProductCard from "./ProductCard";
+import ProductDetailModal from "./ProductDetailModal";
+import { useLanguage } from "./context/LanguageContext";
+import { formatCategory } from "../i18n/translations";
 
+const CATEGORY_GROUPS = {
+  fashion: [
+    "mens-shirts",
+    "womens-dresses",
+    "tops",
+    "mens-shoes",
+    "womens-shoes",
+    "womens-bags",
+    "mens-watches",
+    "womens-watches",
+  ],
+};
 
+export default function Products() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const category = searchParams.get("category") || "all";
+  const { lang, t } = useLanguage();
 
-export default function Products({ product, cart, setCart }) {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [pageState, setPageState] = useState({ key: `${category}|`, page: 1 });
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
-    const [category, setCategory] = useState("all");
-    const [products, setProducts] = useState([]);
-    const [search, setSearch] = useState("");
-    const [searchTerm, setSearchTerm] = useState("");
+  const productsPerPage = 16;
+  const filterKey = `${category}|${search.trim().toLowerCase()}`;
+  const currentPage = pageState.key === filterKey ? pageState.page : 1;
 
-    const [currentPage, setCurrentPage] = useState(1);
-    const productsPerPage = 16;
-
-    useEffect(() => {
-  fetch("https://dummyjson.com/products?limit=100")
-    .then((response) => response.json())
-    .then((data) => {
-      setProducts(data.products);
+  const setCurrentPage = (updater) => {
+    setPageState((prev) => {
+      const base = prev.key === filterKey ? prev.page : 1;
+      const next = typeof updater === "function" ? updater(base) : updater;
+      return { key: filterKey, page: next };
     });
-}, []);
+  };
 
+  useEffect(() => {
+    let active = true;
+    fetch("https://dummyjson.com/products?limit=100")
+      .then((response) => response.json())
+      .then((data) => {
+        if (!active) return;
+        setProducts(data.products || []);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error("Error fetching products:", error);
+        if (active) setLoading(false);
+      });
 
+    return () => {
+      active = false;
+    };
+  }, []);
 
-const filteredProducts = products.filter((item) => {
+  const categories = useMemo(() => {
+    const raw = [...new Set(products.map((item) => item.category))];
+    return ["all", "fashion", ...raw];
+  }, [products]);
 
-  const matchesCategory =
-    category === "all" || item.category === category;
+  const filteredProducts = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return products.filter((item) => {
+      let matchesCategory = category === "all";
+      if (!matchesCategory) {
+        const group = CATEGORY_GROUPS[category];
+        matchesCategory = group
+          ? group.includes(item.category)
+          : item.category === category;
+      }
 
-  const matchesSearch =
-    item.title.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch =
+        !term ||
+        item.title.toLowerCase().includes(term) ||
+        item.description?.toLowerCase().includes(term) ||
+        item.category?.toLowerCase().includes(term);
 
-  return matchesCategory && matchesSearch;
-});
+      return matchesCategory && matchesSearch;
+    });
+  }, [products, category, search]);
 
-const lastProductIndex = currentPage * productsPerPage;
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / productsPerPage)
+  );
+  const safePage = Math.min(currentPage, totalPages);
+  const lastProductIndex = safePage * productsPerPage;
+  const firstProductIndex = lastProductIndex - productsPerPage;
+  const currentProducts = filteredProducts.slice(
+    firstProductIndex,
+    lastProductIndex
+  );
 
-const firstProductIndex =
-  lastProductIndex - productsPerPage;
+  const handleCategoryChange = (nextCategory) => {
+    setPageState({
+      key: `${nextCategory}|${search.trim().toLowerCase()}`,
+      page: 1,
+    });
+    if (nextCategory === "all") {
+      setSearchParams({});
+    } else {
+      setSearchParams({ category: nextCategory });
+    }
+  };
 
-const currentProducts = filteredProducts.slice(
-  firstProductIndex,
-  lastProductIndex
-);
+  const resetFilters = () => {
+    setSearch("");
+    handleCategoryChange("all");
+  };
 
-const totalPages = Math.ceil(
-  filteredProducts.length / productsPerPage
-);
-
-const categories = [
-  "all",
-  ...new Set(products.map((item) => item.category))
-];
-
-
+  const countLabel =
+    filteredProducts.length === 1
+      ? t("common.productSingular")
+      : t("common.productPlural");
 
   return (
-    <div className="mt-35 w-screen ">
-      <div className="flex items-center justify-center border border-gray-300 rounded-full py-2 px-4  mx-[160px] hover:scale-105 transition duration-300 shadow w-[900px]">
-      <input
-        type="text"
-        placeholder="Search products..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="flex-1 ml-3 outline-none bg-transparent text-gray-700 placeholder-gray-400"
-        />
+    <div className="max-w-[1360px] mx-auto px-3 sm:px-6 pt-7 sm:pt-10 pb-8">
+      {/* Header & Search Card */}
+      <section className="bg-white border border-neutral-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.04)] rounded-[28px] p-5 sm:p-8 mb-8">
+        <div className="text-center max-w-2xl mx-auto">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800 mb-2">
+            {t("productsPage.eyebrow")}
+          </p>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-950">
+            {t("productsPage.title")}
+          </h1>
+          <p className="text-sm sm:text-base text-neutral-500 mt-2">
+            {t("productsPage.subtitle")}
+          </p>
 
-    <button onClick={() => {setSearchTerm(search);
-    setCurrentPage(1);
-    }} className="bg-green-700 hover:bg-green-600 text-white px-5 py-2 rounded-full transition duration-300 shadow">
-            Search
-    </button>
+          {/* Responsive Search Bar */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setCurrentPage(1);
+            }}
+            className="mt-6 flex items-center gap-2 bg-[#F6F6F7] border border-neutral-200 rounded-2xl p-1.5 focus-within:border-neutral-400 focus-within:bg-white transition"
+          >
+            <svg
+              className="w-4 h-4 text-neutral-400 ml-3 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="text"
+              placeholder={t("productsPage.searchPlaceholder")}
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="flex-1 min-w-0 bg-transparent outline-none text-sm text-neutral-900 placeholder:text-neutral-400 px-1 py-2"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setCurrentPage(1);
+                }}
+                className="text-xs text-neutral-500 hover:text-neutral-900 px-2 py-1 cursor-pointer"
+                aria-label={t("common.clear")}
+              >
+                {t("common.clear")}
+              </button>
+            )}
+            <button
+              type="submit"
+              className="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-b from-neutral-800 to-neutral-950 hover:from-neutral-700 hover:to-neutral-900 text-white text-sm font-semibold transition shrink-0 cursor-pointer"
+            >
+              {t("common.search")}
+            </button>
+          </form>
+        </div>
 
-    </div>
-        <h3 className="text-2xl text-green-900 text-center font-bold mt-15 mb-8">Filter by Categories</h3>
-        <div className="flex justify-center flex-wrap gap-4 mt-10">
-
-    {categories.map((item) => (
-        <button
-        key={item}
-        onClick={() => {
-        setCategory(item);
-        setCurrentPage(1);
-        }}
-        className="px-6 py-2 bg-gradient-to-r from-green-900 to-green-500 text-white rounded-full hover:from-green-600 hover:to-green-600 shadow-lg hover:shadow-black/80"
-        >
-        {item}
-        </button>
-    ))}
-
-    </div>
-   
-     <section >
-            <div>
-                <h3 className="text-4xl text-green-900 text-center font-bold mt-15 mb-8">Available Products</h3>
-            </div>
-            <div className="container mx-auto px-12 py-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {currentProducts.map((item) => (
-                <div
-                    key={item.id}
-                    className="border border-gray-300 rounded-xl p-5 h-[330px] flex flex-col justify-between hover:scale-105 transition duration-300 shadow"
+        {/* Category Filter Pills */}
+        <div className="mt-7 pt-5 border-t border-neutral-100">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:justify-center">
+            {categories.map((cat) => {
+              const isActive = category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => handleCategoryChange(cat)}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer shrink-0 ${
+                    isActive
+                      ? "bg-neutral-950 text-white shadow-xs"
+                      : "bg-white border border-neutral-200 text-neutral-600 hover:border-neutral-400 hover:text-neutral-950"
+                  }`}
                 >
-                    <img
-                    className="h-38 w-38 mx-auto object-contain"
-                    src={item.thumbnail}
-                    alt={item.title}
-                    />
+                  {formatCategory(cat, lang)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-                    <div>
-                    <p className="text-md text-gray-700 h-14 font-bold">
-                        {item.title}
-                    </p>
+      {/* Results Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-5 px-1">
+        <h2 className="text-lg sm:text-xl font-bold text-neutral-950">
+          {category === "all"
+            ? t("productsPage.availableProducts")
+            : formatCategory(category, lang)}
+        </h2>
+        <p className="text-xs sm:text-sm text-neutral-500 font-medium tabular-nums">
+          {loading
+            ? t("productsPage.loadingCatalog")
+            : `${filteredProducts.length} ${countLabel}`}
+        </p>
+      </div>
 
-                    <p className="text-gray-500">
-                        ${item.price}
-                    </p>
+      {/* Product Grid */}
+      {loading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+          {Array.from({ length: 8 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="bg-white border border-neutral-200/80 rounded-[24px] p-4 animate-pulse"
+            >
+              <div className="aspect-[4/3] rounded-[18px] bg-neutral-200/70 mb-4" />
+              <div className="h-4 bg-neutral-200 rounded w-2/3 mb-2" />
+              <div className="h-3 bg-neutral-100 rounded w-full mb-4" />
+              <div className="h-10 bg-neutral-200 rounded-xl w-full" />
+            </div>
+          ))}
+        </div>
+      ) : currentProducts.length === 0 ? (
+        <div className="bg-white border border-neutral-200/80 rounded-[24px] p-10 sm:p-14 text-center">
+          <h3 className="text-lg font-bold text-neutral-950">
+            {t("productsPage.emptyTitle")}
+          </h3>
+          <p className="text-sm text-neutral-500 mt-1.5 max-w-md mx-auto">
+            {t("productsPage.emptyDesc")}
+          </p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="mt-5 px-5 py-2.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white text-sm font-semibold transition cursor-pointer"
+          >
+            {t("common.resetFilters")}
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+          {currentProducts.map((item) => (
+            <ProductCard
+              key={item.id}
+              product={item}
+              onSelect={setSelectedProduct}
+            />
+          ))}
+        </div>
+      )}
 
-                    <ProductCardBtn
-                        product={{
-                        id: item.id,
-                        name: item.title,
-                        price: item.price,
-                        image: item.thumbnail
-                        }}
-                        cart={cart}
-                        setCart={setCart}
-                    />
-                    </div>
-                </div>
-                ))}
-                </div>
+      {/* Pagination */}
+      {!loading && totalPages > 1 && (
+        <div className="flex flex-wrap items-center justify-center gap-2 mt-10">
+          <button
+            type="button"
+            disabled={safePage === 1}
+            onClick={() => {
+              setCurrentPage((p) => Math.max(1, p - 1));
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            {t("common.prev")}
+          </button>
 
-                                {/* Pagination */}
-                <div className="flex justify-center gap-3 mb-10">
+          {Array.from({ length: totalPages }, (_, index) => {
+            const pageNum = index + 1;
+            return (
+              <button
+                key={pageNum}
+                type="button"
+                onClick={() => {
+                  setCurrentPage(pageNum);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`w-10 h-10 rounded-xl text-sm font-semibold transition cursor-pointer tabular-nums ${
+                  safePage === pageNum
+                    ? "bg-neutral-950 text-white shadow-xs"
+                    : "bg-white border border-neutral-200 text-neutral-700 hover:bg-neutral-100"
+                }`}
+              >
+                {pageNum}
+              </button>
+            );
+          })}
 
-                {Array.from({ length: totalPages }, (_, index) => (
-                    <button
-                    key={index}
-                    onClick={() => setCurrentPage(index + 1)}
-                    className={`px-4 py-2 rounded-lg ${
-                        currentPage === index + 1
-                        ? "bg-green-900 text-white"
-                        : "bg-gray-200 text-black hover:bg-green-600 hover:text-white"
-                    }`}
-                    >
-                    {index + 1}
-                    </button>
-                ))}
+          <button
+            type="button"
+            disabled={safePage === totalPages}
+            onClick={() => {
+              setCurrentPage((p) => Math.min(totalPages, p + 1));
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            {t("common.next")}
+          </button>
+        </div>
+      )}
 
-                </div>
-        </section>
-
-        
-
-    <Footer />
+      {/* Product Detail Modal */}
+      <ProductDetailModal
+        key={selectedProduct?.id ?? "closed"}
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+      />
     </div>
-  )
+  );
 }
