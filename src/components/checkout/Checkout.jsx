@@ -2,11 +2,16 @@ import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { CartContext } from "../context/CartContext";
 import { useLanguage } from "../context/LanguageContext";
+import { auth } from "../firebase";
+import { createOrderApi } from "../../api/client";
 
 export default function Checkout() {
-  const { cart, setCart } = useContext(CartContext);
+  const { cart, setCart, refreshCart } = useContext(CartContext);
   const { t } = useLanguage();
   const [placed, setPlaced] = useState(false);
+  const [orderCode, setOrderCode] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     fullName: "",
     phone: "",
@@ -20,10 +25,41 @@ export default function Checkout() {
     0
   );
 
-  const handlePlaceOrder = (e) => {
+  const handlePlaceOrder = async (e) => {
     e.preventDefault();
-    setPlaced(true);
-    setCart([]);
+    setError("");
+
+    if (!auth.currentUser) {
+      setError("Please sign in before placing your order.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      // Ensure backend cart has latest items before placing order
+      await refreshCart();
+
+      const order = await createOrderApi({
+        shipping: {
+          fullName: form.fullName.trim(),
+          phone: form.phone.trim(),
+          address: form.address.trim(),
+          city: form.city.trim(),
+        },
+        paymentMethod: form.paymentMethod,
+      });
+
+      setOrderCode(order?.orderCode || "");
+      setPlaced(true);
+      setCart([]);
+    } catch (err) {
+      setError(
+        err.message ||
+          "Could not place order. Please check your phone number (01XXXXXXXXX) and address."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (placed) {
@@ -39,6 +75,11 @@ export default function Checkout() {
           <p className="text-sm text-neutral-500 mt-2.5 leading-relaxed">
             {t("checkout.confirmedDesc")}
           </p>
+          {orderCode && (
+            <p className="mt-4 inline-flex items-center px-3.5 py-1.5 rounded-full bg-neutral-100 text-xs font-semibold text-neutral-800 tabular-nums">
+              Order ID: {orderCode}
+            </p>
+          )}
           <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               to="/dashboard/orders"
@@ -90,6 +131,26 @@ export default function Checkout() {
         </h1>
       </div>
 
+      {!auth.currentUser && (
+        <div className="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-amber-800 font-medium">
+            Please sign in to complete your order and track it from your dashboard.
+          </p>
+          <Link
+            to="/login?redirect=/checkout"
+            className="px-4 py-2 rounded-xl bg-[#F04E23] hover:bg-[#d94118] text-white text-xs font-semibold transition"
+          >
+            Sign In
+          </Link>
+        </div>
+      )}
+
+      {error && (
+        <div className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+          {error}
+        </div>
+      )}
+
       <form
         onSubmit={handlePlaceOrder}
         className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6 items-start"
@@ -108,10 +169,9 @@ export default function Checkout() {
               <input
                 type="text"
                 required
+                minLength={2}
                 value={form.fullName}
-                onChange={(e) =>
-                  setForm({ ...form, fullName: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                 placeholder={t("checkout.fullNamePlaceholder")}
                 className="w-full rounded-xl border border-neutral-200 bg-[#F6F6F7] px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-neutral-900 transition"
               />
@@ -124,9 +184,11 @@ export default function Checkout() {
               <input
                 type="tel"
                 required
+                pattern="^01[3-9]\d{8}$"
+                title="Enter a valid 11-digit BD mobile number starting with 01"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="01XXXXXXXXX"
+                placeholder="017XXXXXXXX"
                 className="w-full rounded-xl border border-neutral-200 bg-[#F6F6F7] px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-neutral-900 transition"
               />
             </div>
@@ -138,6 +200,7 @@ export default function Checkout() {
             </label>
             <textarea
               required
+              minLength={5}
               rows="3"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
@@ -153,6 +216,7 @@ export default function Checkout() {
             <input
               type="text"
               required
+              minLength={2}
               value={form.city}
               onChange={(e) => setForm({ ...form, city: e.target.value })}
               className="w-full rounded-xl border border-neutral-200 bg-[#F6F6F7] px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-neutral-900 transition"
@@ -242,9 +306,12 @@ export default function Checkout() {
 
           <button
             type="submit"
-            className="w-full mt-6 py-3.5 px-5 rounded-xl bg-gradient-to-b from-neutral-800 to-neutral-950 hover:from-neutral-700 hover:to-neutral-900 text-white text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(0,0,0,0.18)] transition cursor-pointer"
+            disabled={submitting}
+            className="w-full mt-6 py-3.5 px-5 rounded-xl bg-gradient-to-b from-neutral-800 to-neutral-950 hover:from-neutral-700 hover:to-neutral-900 disabled:opacity-60 text-white text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(0,0,0,0.18)] transition cursor-pointer"
           >
-            {t("checkout.placeOrder")} · ${total.toFixed(2)}
+            {submitting
+              ? "Placing Order..."
+              : `${t("checkout.placeOrder")} · $${total.toFixed(2)}`}
           </button>
         </aside>
       </form>

@@ -7,7 +7,8 @@ import { auth } from "../firebase";
 import emptyBox from "../../assets/image/empty_green_box.png";
 
 export default function Cards() {
-  const { cart, setCart } = useContext(CartContext);
+  const { cart, updateCartQuantity, removeFromCart, clearCartItems } =
+    useContext(CartContext);
   const { t } = useLanguage();
   const navigate = useNavigate();
 
@@ -24,33 +25,21 @@ export default function Cards() {
   );
 
   const increase = (id) => {
-    setCart((prevCart) =>
-      prevCart.map((item) =>
-        item.id === id
-          ? { ...item, quantity: getQuantity(item) + 1 }
-          : item
-      )
-    );
+    const existing = cart.find((item) => String(item.id) === String(id));
+    if (existing) {
+      updateCartQuantity(id, getQuantity(existing) + 1);
+    }
   };
 
   const decrease = (id) => {
-    setCart((prevCart) =>
-      prevCart.map((item) =>
-        item.id === id && getQuantity(item) > 1
-          ? { ...item, quantity: getQuantity(item) - 1 }
-          : item
-      )
-    );
+    const existing = cart.find((item) => String(item.id) === String(id));
+    if (existing && getQuantity(existing) > 1) {
+      updateCartQuantity(id, getQuantity(existing) - 1);
+    }
   };
 
   const removeItem = (id, index) => {
-    setCart((prevCart) =>
-      prevCart.filter((item, idx) =>
-        id !== undefined && item.id !== undefined
-          ? String(item.id) !== String(id)
-          : idx !== index
-      )
-    );
+    removeFromCart(id, index);
   };
 
   const handleCheckout = () => {
@@ -121,7 +110,7 @@ export default function Cards() {
             </span>
             <button
               type="button"
-              onClick={() => setCart([])}
+              onClick={clearCartItems}
               className="text-xs sm:text-sm font-semibold text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-rose-200/80 px-4 py-2 rounded-full transition cursor-pointer"
             >
               {t("cart.clearCart")}

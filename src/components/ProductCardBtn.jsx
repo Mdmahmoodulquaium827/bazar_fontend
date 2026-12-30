@@ -3,46 +3,26 @@ import { CartContext } from "./context/CartContext";
 import { useLanguage } from "./context/LanguageContext";
 
 export default function ProductCardBtn({ product }) {
-  const { cart, setCart } = useContext(CartContext);
+  const { cart, addToCart, updateCartQuantity } = useContext(CartContext);
   const { t } = useLanguage();
 
-  const cartItem = cart.find((item) => item.id === product.id);
+  const cartItem = cart.find(
+    (item) => String(item.id) === String(product.id)
+  );
   const count = cartItem?.quantity || 0;
 
   const increase = (e) => {
     e.stopPropagation();
     if (cartItem) {
-      setCart(
-        cart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: (item.quantity || 1) + 1 }
-            : item
-        )
-      );
+      updateCartQuantity(product.id, count + 1);
     } else {
-      setCart([
-        ...cart,
-        {
-          ...product,
-          quantity: 1,
-        },
-      ]);
+      addToCart(product, 1, "Small");
     }
   };
 
   const decrease = (e) => {
     e.stopPropagation();
-    if (count === 1) {
-      setCart(cart.filter((item) => item.id !== product.id));
-    } else {
-      setCart(
-        cart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity - 1 }
-            : item
-        )
-      );
-    }
+    updateCartQuantity(product.id, count - 1);
   };
 
   if (count === 0) {
