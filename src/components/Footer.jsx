@@ -103,7 +103,7 @@ export default function Footer() {
                 </svg>
               </a>
               <a
-                href="https://github.com"
+                href="https://github.com/Mdmahmoodulquaium827"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub"

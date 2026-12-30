@@ -11,6 +11,7 @@ import ProductCard from "./ProductCard";
 import ProductDetailModal from "./ProductDetailModal";
 import { useLanguage } from "./context/LanguageContext";
 import { formatCategory } from "../i18n/translations";
+import { getProducts } from "../api/client";
 
 // Hero banners
 import hero1 from "../assets/image/Bazar_template.png";
@@ -91,16 +92,16 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    fetch("https://dummyjson.com/products?limit=100")
-      .then((response) => response.json())
-      .then((data) => {
+    getProducts({ featured: true, limit: 8 })
+      .then(async ({ products: featured }) => {
         if (!active) return;
-        const indices = [0, 6, 11, 16, 21, 30, 40, 50];
-        const selected = indices
-          .map((idx) => data.products?.[idx])
-          .filter(Boolean);
-        setProducts(selected);
-        setLoading(false);
+        if (featured.length > 0) {
+          setProducts(featured);
+        } else {
+          const fallback = await getProducts({ limit: 8 });
+          if (active) setProducts(fallback.products);
+        }
+        if (active) setLoading(false);
       })
       .catch((error) => {
         console.error("Error fetching products:", error);

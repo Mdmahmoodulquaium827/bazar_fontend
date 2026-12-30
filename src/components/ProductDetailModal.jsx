@@ -7,7 +7,8 @@ import { formatCategory } from "../i18n/translations";
 const SIZES = ["Small", "Medium", "Large", "Extra Large"];
 
 export default function ProductDetailModal({ product, onClose }) {
-  const { cart, setCart, wishlist, toggleWishlist } = useContext(CartContext);
+  const { cart, setCart, addToCart, wishlist, toggleWishlist } =
+    useContext(CartContext);
   const { lang, t } = useLanguage();
   const navigate = useNavigate();
 
@@ -74,27 +75,30 @@ export default function ProductDetailModal({ product, onClose }) {
     },
   ];
 
-  const handleProceed = () => {
-    const existing = cart.find((item) => item.id === product.id);
+  const handleProceed = async () => {
+    const existing = cart.find(
+      (item) => String(item.id) === String(product.id)
+    );
 
     if (existing) {
       setCart(
         cart.map((item) =>
-          item.id === product.id ? { ...item, size: selectedSize } : item
+          String(item.id) === String(product.id)
+            ? { ...item, size: selectedSize }
+            : item
         )
       );
     } else {
-      setCart([
-        ...cart,
+      await addToCart(
         {
           id: product.id,
           name: product.title,
           price: product.price,
           image: product.thumbnail,
-          quantity: 1,
-          size: selectedSize,
         },
-      ]);
+        1,
+        selectedSize
+      );
     }
 
     onClose();

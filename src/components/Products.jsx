@@ -4,6 +4,7 @@ import ProductCard from "./ProductCard";
 import ProductDetailModal from "./ProductDetailModal";
 import { useLanguage } from "./context/LanguageContext";
 import { formatCategory } from "../i18n/translations";
+import { getProducts } from "../api/client";
 
 const CATEGORY_GROUPS = {
   fashion: [
@@ -43,11 +44,10 @@ export default function Products() {
 
   useEffect(() => {
     let active = true;
-    fetch("https://dummyjson.com/products?limit=100")
-      .then((response) => response.json())
-      .then((data) => {
+    getProducts({ limit: 100 })
+      .then(({ products: items }) => {
         if (!active) return;
-        setProducts(data.products || []);
+        setProducts(items || []);
         setLoading(false);
       })
       .catch((error) => {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLanguage } from "./context/LanguageContext";
+import { submitContactMessageApi } from "../api/client";
 
 import emailIcon from "../assets/image/mailicon.ico";
 import phoneIcon from "../assets/image/phoneicon.ico";
@@ -11,13 +12,32 @@ export default function Contact() {
   const { t } = useLanguage();
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const contactCards = t("contact.cards");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    setForm({ name: "", email: "", message: "" });
+    setError("");
+    setSubmitted(false);
+    setSubmitting(true);
+    try {
+      await submitContactMessageApi({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        message: form.message.trim(),
+      });
+      setSubmitted(true);
+      setForm({ name: "", email: "", message: "" });
+    } catch (err) {
+      setError(
+        err.message ||
+          "Failed to send message. Please ensure your message is at least 10 characters."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -77,6 +97,12 @@ export default function Contact() {
             </div>
           )}
 
+          {error && (
+            <div className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+              {error}
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
@@ -85,6 +111,7 @@ export default function Contact() {
               <input
                 type="text"
                 required
+                minLength={2}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder={t("contact.namePlaceholder")}
@@ -112,6 +139,7 @@ export default function Contact() {
               </label>
               <textarea
                 required
+                minLength={10}
                 rows="4"
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
@@ -122,9 +150,10 @@ export default function Contact() {
 
             <button
               type="submit"
-              className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-b from-neutral-800 to-neutral-950 hover:from-neutral-700 hover:to-neutral-900 text-white text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(0,0,0,0.18)] transition cursor-pointer"
+              disabled={submitting}
+              className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-b from-neutral-800 to-neutral-950 hover:from-neutral-700 hover:to-neutral-900 disabled:opacity-60 text-white text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(0,0,0,0.18)] transition cursor-pointer"
             >
-              {t("contact.sendMessage")}
+              {submitting ? "Sending..." : t("contact.sendMessage")}
             </button>
           </form>
         </div>
