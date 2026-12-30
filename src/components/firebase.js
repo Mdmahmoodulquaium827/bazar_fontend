@@ -2,13 +2,12 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-  // Paste your Firebase config values here
-  apiKey: "AIzaSyBIg5wg0uNE7yC4ZglWeL2spyU5b71k_e0",
-  authDomain: "bazar-d7fc3.firebaseapp.com",
-  projectId: "bazar-d7fc3",
-  storageBucket: "bazar-d7fc3.firebasestorage.app",
-  messagingSenderId: "863684801525",
-  appId: "1:863684801525:web:190eb2caa3491895f9a6bc"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
 // Initialize Firebase
