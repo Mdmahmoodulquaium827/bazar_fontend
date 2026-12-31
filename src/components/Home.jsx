@@ -92,24 +92,45 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    getProducts({ featured: true, limit: 8 })
-      .then(async ({ products: featured }) => {
-        if (!active) return;
-        if (featured.length > 0) {
-          setProducts(featured);
-        } else {
-          const fallback = await getProducts({ limit: 8 });
-          if (active) setProducts(fallback.products);
-        }
-        if (active) setLoading(false);
-      })
-      .catch((error) => {
-        console.error("Error fetching products:", error);
-        if (active) setLoading(false);
-      });
+
+    const loadFeatured = () => {
+      getProducts({ published: true, featured: true, limit: 8 })
+        .then(async ({ products: featured }) => {
+          if (!active) return;
+          if (featured.length > 0) {
+            setProducts(featured);
+          } else {
+            const fallback = await getProducts({ published: true, limit: 8 });
+            if (active) setProducts(fallback.products);
+          }
+          if (active) setLoading(false);
+        })
+        .catch((error) => {
+          console.error("Error fetching products:", error);
+          if (active) setLoading(false);
+        });
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        loadFeatured();
+      }
+    };
+
+    loadFeatured();
+    window.addEventListener("focus", loadFeatured);
+    document.addEventListener("visibilitychange", handleVisibility);
+    const pollTimer = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadFeatured();
+      }
+    }, 5000);
 
     return () => {
       active = false;
+      window.removeEventListener("focus", loadFeatured);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      clearInterval(pollTimer);
     };
   }, []);
 
@@ -128,10 +149,10 @@ export default function Home() {
                 <Link
                   key={category.key}
                   to={`/products?category=${category.slug}`}
-                  className="group min-w-0 flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl hover:bg-neutral-100/90 transition-colors duration-200"
+                  className="group min-w-0 flex items-center justify-between gap-2.5 px-3 py-1.5 rounded-xl hover:bg-neutral-100/90 transition-colors duration-200"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-9 h-9 rounded-xl bg-neutral-100 group-hover:bg-white border border-transparent group-hover:border-neutral-200/80 flex items-center justify-center shrink-0 transition">
+                    <span className="w-8 h-8 rounded-xl bg-neutral-100 group-hover:bg-white border border-transparent group-hover:border-neutral-200/80 flex items-center justify-center shrink-0 transition">
                       <img
                         src={category.image}
                         alt=""
@@ -168,7 +189,7 @@ export default function Home() {
               pagination={{ clickable: true }}
               autoplay={{ delay: 5000, disableOnInteraction: false }}
               loop
-              className="hero-swiper w-full aspect-[16/9] sm:aspect-[16/8.5] lg:aspect-auto lg:h-[420px] xl:h-[448px]"
+              className="hero-swiper w-full aspect-[16/8] sm:aspect-[16/7.2] lg:aspect-auto lg:h-[340px] xl:h-[365px]"
             >
               {HERO_SLIDES.map((slide, idx) => (
                 <SwiperSlide

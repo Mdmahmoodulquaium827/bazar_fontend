@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProductCard from "./ProductCard";
 import ProductDetailModal from "./ProductDetailModal";
@@ -42,23 +42,46 @@ export default function Products() {
     });
   };
 
-  useEffect(() => {
-    let active = true;
-    getProducts({ limit: 100 })
+  const mountedRef = useRef(true);
+
+  const loadProducts = useCallback(() => {
+    getProducts({ published: true, limit: 100 })
       .then(({ products: items }) => {
-        if (!active) return;
+        if (!mountedRef.current) return;
         setProducts(items || []);
         setLoading(false);
       })
       .catch((error) => {
         console.error("Error fetching products:", error);
-        if (active) setLoading(false);
+        if (mountedRef.current) setLoading(false);
       });
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        loadProducts();
+      }
+    };
+
+    loadProducts();
+    window.addEventListener("focus", loadProducts);
+    document.addEventListener("visibilitychange", handleVisibility);
+    const pollTimer = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadProducts();
+      }
+    }, 5000);
 
     return () => {
-      active = false;
+      mountedRef.current = false;
+      window.removeEventListener("focus", loadProducts);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      clearInterval(pollTimer);
     };
-  }, []);
+  }, [loadProducts]);
 
   const categories = useMemo(() => {
     const raw = [...new Set(products.map((item) => item.category))];
@@ -140,6 +163,7 @@ export default function Products() {
             onSubmit={(e) => {
               e.preventDefault();
               setCurrentPage(1);
+              loadProducts();
             }}
             className="mt-6 flex items-center gap-2 bg-[#F6F6F7] border border-neutral-200 rounded-2xl p-1.5 focus-within:border-neutral-400 focus-within:bg-white transition"
           >
